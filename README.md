@@ -1,6 +1,6 @@
 # SENTIA AI — Advanced Hybrid RAG Document Assistant
 
-SENTIA AI is an intelligent document question-answering system built using **Retrieval-Augmented Generation (RAG)**. It enables users to upload documents and ask natural-language questions, generating context-grounded answers with source attribution.
+SENTIA AI is an intelligent document question-answering system built using **Retrieval-Augmented Generation (RAG)**. It allows users to upload documents and ask natural-language questions, generating context-grounded answers with source attribution.
 
 ## Features
 
@@ -8,16 +8,72 @@ SENTIA AI is an intelligent document question-answering system built using **Ret
 - **OCR support:** Extracts text from scanned PDFs and images.
 - **Chunking:** Recursive, Semantic, and Parent-Child.
 - **Hybrid Retrieval:** Combines FAISS vector search and BM25 keyword search.
-- **RRF:** Merges retrieval rankings.
+- **RRF:** Combines retrieval rankings.
 - **Cross-Encoder Reranking:** Improves retrieval relevance.
-- **Contextual Compression:** Reduces irrelevant retrieved context.
-- **LLM Generation:** Uses Groq-hosted `openai/gpt-oss-120b`.
+- **Contextual Compression:** Reduces irrelevant context.
+- **LLM Generation:** Groq-hosted `openai/gpt-oss-120b`.
 - **Embeddings:** Google Gemini.
 - **Evaluation:** Faithfulness, relevance, Precision@K, Recall@K, and abstention metrics.
 
-## Tech Stack
+## Technology Stack
 
 Python · Streamlit · LangChain · FAISS · BM25 · Google Gemini · Groq · Sentence Transformers · SQLite · Tesseract OCR
+
+## Architecture
+
+SENTIA AI follows a modular Hybrid RAG architecture:
+
+```text
+             User / Streamlit / CLI
+                      |
+                      v
+              Document Ingestion
+                      |
+                      v
+             Text Extraction / OCR
+                      |
+                      v
+              Configurable Chunking
+             /          |          \
+       Recursive     Semantic    Parent-Child
+                      |
+                      v
+              Gemini Embeddings
+                      |
+                      v
+                SQLite Cache
+                      |
+              +-------+-------+
+              |               |
+              v               v
+          FAISS Index      BM25 Index
+              |               |
+              +-------+-------+
+                      |
+                      v
+              Metadata Filtering
+                      |
+                      v
+             Reciprocal Rank Fusion
+                      |
+                      v
+              Candidate Selection
+                      |
+                      v
+             Cross-Encoder Reranking
+                      |
+                      v
+              Parent Chunk Expansion
+                      |
+                      v
+             Contextual Compression
+                      |
+                      v
+               Groq LLM Generation
+                      |
+                      v
+             Answer + Sources
+```
 
 ## Installation
 
@@ -60,30 +116,6 @@ python main.py ./documents/handbook.pdf \
   --question "What are the main topics?" \
   --chunking recursive \
   --retrieval hybrid
-```
-
-## Project Architecture
-
-```text
-Document Upload
-      ↓
-Text Extraction / OCR
-      ↓
-Text Chunking
-      ↓
-Gemini Embeddings
-      ↓
-FAISS + BM25
-      ↓
-Hybrid Retrieval (RRF)
-      ↓
-Cross-Encoder Reranking
-      ↓
-Contextual Compression
-      ↓
-Groq LLM
-      ↓
-Grounded Answer + Sources
 ```
 
 ## Evaluation
